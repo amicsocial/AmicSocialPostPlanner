@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>GMB post planner</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>:root{color-scheme:light dark}body{margin:0;font:17px/1.5 system-ui,sans-serif;background:light-dark(#fff,#0c1222);color:light-dark(#101828,#eef2ff)}header{background:#1652f0;color:#fff;padding:28px max(4vw,16px)}h1{margin:0;font-size:34px;line-height:1.1}main{padding:28px max(4vw,16px)}button{font:inherit;font-weight:600;min-height:46px;padding:10px 18px;border-radius:10px;border:0;background:#1652f0;color:#fff;cursor:pointer}</style>
+</head><body>
+<header><h1>GMB post planner</h1></header>
+<main><p id="m" role="status">Opening the latest version...</p><button id="b" type="button" hidden>Try again</button></main>
+<script>
+// This file only opens the planner. The planner itself is kept in the Google Apps Script project, so this never needs to be uploaded again.
+(() => {
+  const API = 'https://script.google.com/macros/s/AKfycbyqb-kYht287mDkwMEv7kZUTKYdTlTUbFJdC0PXqk02BFZhQZ7mm304nOUYjrgjAxbECQ/exec';
+  const m = document.getElementById('m'), b = document.getElementById('b');
+  async function open() {
+    b.hidden = true; m.textContent = 'Opening the latest version...';
+    try {
+      const r = await fetch(API, { method: 'POST', body: JSON.stringify({ action: 'page' }) }), j = await r.json();
+      if (!j.ok || !/^<!DOCTYPE html>/i.test(j.data)) throw new Error('bad page');
+      document.open(); document.write(j.data); document.close();
+    } catch (e) { m.textContent = 'The planner did not open. Check your internet connection, then try again.'; b.hidden = false; }
+  }
+  b.addEventListener('click', open); open();
+})();
+</script></body></html>
